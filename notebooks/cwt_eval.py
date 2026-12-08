@@ -32,7 +32,7 @@ import sys
 import pandas as pd
 
 import cwt_query as q
-from cwt_answer import _pct, _FRACTIONS  # I reuse the exact formatting/fraction rules.
+from cwt_answer import _pct, _FRACTIONS, MIN_PATIENTS  # I reuse the exact formatting/fraction rules.
 
 # Words and framings my prompt forbids. If the model uses one, the answer regenerates.
 BANNED = [
@@ -167,6 +167,10 @@ def run_eval(parquet_path=None, answers_path=None) -> dict:
     failures: dict[str, list[str]] = {}
     for code, rec in answers["trusts"].items():
         res = q.get_trust_performance(df, code)
+        if res.latest.total_patients < MIN_PATIENTS:
+            # Too few patients to narrate — these answers are code-written, not AI-written, so
+            # there is nothing here that could have hallucinated.
+            continue
         rate = res.latest.compliance_rate
         month_label = pd.Timestamp(res.latest.period_month + "-01").strftime("%B %Y")
 

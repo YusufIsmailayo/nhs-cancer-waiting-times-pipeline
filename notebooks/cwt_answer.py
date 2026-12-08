@@ -32,6 +32,9 @@ JUST_BELOW_PP = 0.02   # within 2pp under the standard reads as "just below", no
 IN_LINE_PP    = 0.01   # within 1pp of England reads as "in line with"
 SLIGHTLY_PP   = 0.05   # within 5pp of England reads as "slightly" above/below
 FLAT_PP       = 0.03   # a change under 3pp over the period reads as "broadly flat"
+MIN_PATIENTS  = 5      # below this many patients in the latest month, I never send the trust to
+                        # the AI — one NHS "shared-pathway" half-patient can swing the rate by
+                        # dozens of points, so no percentage is a fair description
 
 # I map the machine metric name to the words a person understands. One entry today; new
 # standards slot in here later without touching the logic.
@@ -161,10 +164,13 @@ def build_findings(result: q.TrustResult) -> Findings:
     n = len(rates)
     delta = rate - first.compliance_rate
     fm = _month_label(first.period_month)
+    # I quantify the size of the change myself, in percentage points, so the AI has a neutral,
+    # already-concrete way to convey magnitude instead of reaching for its own adjective.
+    change_pp = round(abs(delta) * 100, 1)
     if delta > FLAT_PP:
-        trend = f"up from {_pct(first.compliance_rate)} in {fm}"
+        trend = f"up from {_pct(first.compliance_rate)} in {fm} (a rise of {change_pp} percentage points)"
     elif delta < -FLAT_PP:
-        trend = f"down from {_pct(first.compliance_rate)} in {fm}"
+        trend = f"down from {_pct(first.compliance_rate)} in {fm} (a fall of {change_pp} percentage points)"
     else:
         trend = f"broadly flat over the {n} months"
     if n > 1 and rate >= max(rates) - 1e-9:
@@ -231,7 +237,7 @@ Hard rules:
 - Every figure you state must already appear in the findings. Do not introduce, recalculate, re-round, combine, or estimate any number that is not in the findings.
 - When the findings name a month (for example "October 2023"), keep that name. Do not restate a named month as a relative time such as "a year earlier", "a year ago", "last year", or "two years ago" — a relative age you work out yourself can be wrong.
 - Add nothing beyond the findings: no extra facts, no explanation of why waits vary, no reassurance, and no advice about what the person should do or who they should contact. State only what the findings say.
-- Do not add evaluative or intensifying words that are not in the findings — for example "significantly", "dramatically", "sharply", "steadily", "worryingly", "thankfully".
+- Do not add evaluative or intensifying words that are not in the findings — for example "significantly", "dramatically", "sharply", "steadily", "worryingly", "thankfully". When the findings already state a change in percentage points, that number IS the description of its size — do not also editorialise about how large or small it is.
 - Do not frame the figures as good or bad news (no "the good news is", "unfortunately", "sadly"). State them plainly and let them speak.
 - Refer to the England comparison as the findings phrase it (for example "England's 71.4%", or "the England-wide figure of 71.4%"). Do not describe it as an "average".
 - State the data month.
@@ -255,6 +261,16 @@ def build_messages(f: Findings, question: str) -> list[dict]:
 
 
 # ── The deterministic edge cases (no AI involved) ──────────────────────────
+
+def low_volume_message(f: Findings) -> str:
+    """When a trust's patient count against this standard is too small to narrate honestly, I
+    answer in code — there is nothing statistically meaningful for the AI to interpret. Below
+    MIN_PATIENTS patients, one NHS shared-pathway half-patient can swing the rate by dozens of
+    percentage points, so no individual figure is a fair description."""
+    return (f"{f.subject} recorded too few patients against {f.measure} to report a reliable "
+            f"figure — there isn't enough activity in the data to draw any meaningful "
+            f"conclusion from it.\n\nSource: {f.provenance}.")
+
 
 def not_found_message(query: str) -> str:
     """When resolution finds no trust, I answer in code — there is nothing for the AI to say."""

@@ -47,12 +47,20 @@ def generate_all(parquet_path=None, out_path=None) -> dict:
         try:
             res = q.get_trust_performance(df, code)
             f   = a.build_findings(res)
-            trusts[code] = {
-                "org_name": f.subject,
-                "general":  n.narrate(f, GENERAL_Q),
-                "personal": n.narrate(f, PERSONAL_Q),
-            }
-            print(f"[{i}/{len(codes)}] {code}  {f.subject}")
+            if res.latest.total_patients < a.MIN_PATIENTS:
+                # Too few patients for any percentage to be meaningful — I answer in code and
+                # never send this trust to the AI at all.
+                msg = a.low_volume_message(f)
+                trusts[code] = {"org_name": f.subject, "general": msg, "personal": msg}
+                print(f"[{i}/{len(codes)}] {code}  {f.subject}  "
+                      f"(low volume: {res.latest.total_patients:g} patients — no AI call)")
+            else:
+                trusts[code] = {
+                    "org_name": f.subject,
+                    "general":  n.narrate(f, GENERAL_Q),
+                    "personal": n.narrate(f, PERSONAL_Q),
+                }
+                print(f"[{i}/{len(codes)}] {code}  {f.subject}")
         except Exception as e:
             # I never let one trust's failure abandon the whole batch — I note it and carry on.
             print(f"[{i}/{len(codes)}] {code}  SKIPPED: {e}")
@@ -83,12 +91,17 @@ def regenerate(codes: list[str], parquet_path=None, answers_path=None) -> None:
     for i, code in enumerate(codes, start=1):
         res = q.get_trust_performance(df, code)
         f   = a.build_findings(res)
-        out["trusts"][code] = {
-            "org_name": f.subject,
-            "general":  n.narrate(f, GENERAL_Q),
-            "personal": n.narrate(f, PERSONAL_Q),
-        }
-        print(f"[{i}/{len(codes)}] regenerated {code}  {f.subject}")
+        if res.latest.total_patients < a.MIN_PATIENTS:
+            msg = a.low_volume_message(f)
+            out["trusts"][code] = {"org_name": f.subject, "general": msg, "personal": msg}
+            print(f"[{i}/{len(codes)}] regenerated {code}  {f.subject}  (low volume — no AI call)")
+        else:
+            out["trusts"][code] = {
+                "org_name": f.subject,
+                "general":  n.narrate(f, GENERAL_Q),
+                "personal": n.narrate(f, PERSONAL_Q),
+            }
+            print(f"[{i}/{len(codes)}] regenerated {code}  {f.subject}")
 
     out["generated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with open(answers_path, "w") as fh:
