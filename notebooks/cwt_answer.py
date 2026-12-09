@@ -164,13 +164,10 @@ def build_findings(result: q.TrustResult) -> Findings:
     n = len(rates)
     delta = rate - first.compliance_rate
     fm = _month_label(first.period_month)
-    # I quantify the size of the change myself, in percentage points, so the AI has a neutral,
-    # already-concrete way to convey magnitude instead of reaching for its own adjective.
-    change_pp = round(abs(delta) * 100, 1)
     if delta > FLAT_PP:
-        trend = f"up from {_pct(first.compliance_rate)} in {fm} (a rise of {change_pp} percentage points)"
+        trend = f"up from {_pct(first.compliance_rate)} in {fm}"
     elif delta < -FLAT_PP:
-        trend = f"down from {_pct(first.compliance_rate)} in {fm} (a fall of {change_pp} percentage points)"
+        trend = f"down from {_pct(first.compliance_rate)} in {fm}"
     else:
         trend = f"broadly flat over the {n} months"
     if n > 1 and rate >= max(rates) - 1e-9:
@@ -237,7 +234,7 @@ Hard rules:
 - Every figure you state must already appear in the findings. Do not introduce, recalculate, re-round, combine, or estimate any number that is not in the findings.
 - When the findings name a month (for example "October 2023"), keep that name. Do not restate a named month as a relative time such as "a year earlier", "a year ago", "last year", or "two years ago" — a relative age you work out yourself can be wrong.
 - Add nothing beyond the findings: no extra facts, no explanation of why waits vary, no reassurance, and no advice about what the person should do or who they should contact. State only what the findings say.
-- Do not add evaluative or intensifying words that are not in the findings — for example "significantly", "dramatically", "sharply", "steadily", "worryingly", "thankfully". When the findings already state a change in percentage points, that number IS the description of its size — do not also editorialise about how large or small it is.
+- Do not add evaluative or intensifying words that are not in the findings — for example "significantly", "dramatically", "sharply", "steadily", "worryingly", "thankfully".
 - Do not frame the figures as good or bad news (no "the good news is", "unfortunately", "sadly"). State them plainly and let them speak.
 - Refer to the England comparison as the findings phrase it (for example "England's 71.4%", or "the England-wide figure of 71.4%"). Do not describe it as an "average".
 - State the data month.

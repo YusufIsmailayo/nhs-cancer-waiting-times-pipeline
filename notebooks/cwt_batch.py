@@ -78,9 +78,18 @@ def generate_all(parquet_path=None, out_path=None) -> dict:
     return out
 
 
-def regenerate(codes: list[str], parquet_path=None, answers_path=None) -> None:
-    """I regenerate the answers for just the listed trusts (the ones my eval failed) and update
-    the existing answers file in place — pennies, instead of re-running the whole batch."""
+def regenerate(failures, parquet_path=None, answers_path=None) -> None:
+    """I regenerate the answers for just the trusts my eval failed and update the existing
+    answers file in place — pennies, instead of re-running the whole batch.
+
+    `failures` is either my eval's output ({code: ["general: banned word ...", ...]}) or a plain
+    list of codes. With the eval's output I redo ONLY the answer that failed, and show the model
+    its failed draft and the problems — rewriting an answer that already passed can only break
+    it. With a plain list I redo both answers from scratch, as before."""
+    if isinstance(failures, dict):
+        codes = sorted(failures)
+    else:
+        codes, failures = list(failures), {}
     parquet_path = parquet_path or (cwt.GOLD_DIR / "gold_62d_trust_month.parquet")
     answers_path = answers_path or (cwt.GOLD_DIR / "answers_62d.json")
 
@@ -95,6 +104,13 @@ def regenerate(codes: list[str], parquet_path=None, answers_path=None) -> None:
             msg = a.low_volume_message(f)
             out["trusts"][code] = {"org_name": f.subject, "general": msg, "personal": msg}
             print(f"[{i}/{len(codes)}] regenerated {code}  {f.subject}  (low volume — no AI call)")
+        elif code in failures:
+            rec = out["trusts"][code]
+            for kind, question in (("general", GENERAL_Q), ("personal", PERSONAL_Q)):
+                probs = [p.split(": ", 1)[1] for p in failures[code] if p.startswith(kind + ": ")]
+                if probs:
+                    rec[kind] = n.narrate(f, question, previous=rec[kind], problems=probs)
+                    print(f"[{i}/{len(codes)}] regenerated {code} {kind}  {f.subject}")
         else:
             out["trusts"][code] = {
                 "org_name": f.subject,

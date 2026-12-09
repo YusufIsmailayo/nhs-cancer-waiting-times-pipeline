@@ -27,7 +27,8 @@ import cwt_answer as ans
 MODEL = "claude-haiku-4-5-20251001"
 
 
-def narrate(findings: ans.Findings, question: str, client: Anthropic | None = None) -> str:
+def narrate(findings: ans.Findings, question: str, client: Anthropic | None = None,
+            previous: str | None = None, problems: list[str] | None = None) -> str:
     """I hand the brief to the model and return its prose.
 
     Every figure is already fixed in the findings; the system prompt forbids the model from
@@ -38,12 +39,26 @@ def narrate(findings: ans.Findings, question: str, client: Anthropic | None = No
     # The system prompt is the contract (passed as the API's top-level `system`); the user
     # message carries the person's question and the brief of finished findings.
     user = f"QUESTION: {question}\n\nFINDINGS:\n{ans.findings_to_brief(findings)}"
+    messages = [{"role": "user", "content": user}]
+
+    # On a retry I show the model its own failed draft and exactly which rules my eval caught,
+    # instead of re-sending the same prompt and hoping for a luckier roll. My eval still decides
+    # whether the rewrite passes — this only tells the model what to fix.
+    if previous and problems:
+        draft = re.sub(r"\n+\s*source[:.].*$", "", previous, flags=re.IGNORECASE | re.DOTALL).strip()
+        rules = "\n".join(f"- {p}" for p in problems)
+        messages += [
+            {"role": "assistant", "content": draft},
+            {"role": "user", "content": ("That draft broke these rules:\n" + rules +
+                                          "\nRewrite the whole answer, following every rule "
+                                          "in your instructions and using only the findings.")},
+        ]
 
     resp = client.messages.create(
         model=MODEL,
         max_tokens=400,
         system=ans.SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user}],
+        messages=messages,
     )
 
     body = "".join(block.text for block in resp.content if block.type == "text").strip()

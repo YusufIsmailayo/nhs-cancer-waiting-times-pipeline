@@ -58,7 +58,7 @@ while failures and attempt < MAX_ATTEMPTS:
     attempt += 1
     codes = sorted(failures)
     print(f"\n=== Step 3: regenerating {len(codes)} failing trust(s) (attempt {attempt}) ===")
-    cwt_batch.regenerate(codes)
+    cwt_batch.regenerate(failures)
 
     print(f"\n=== Step 4: eval pass {attempt} ===")
     failures = cwt_eval.run_eval()
