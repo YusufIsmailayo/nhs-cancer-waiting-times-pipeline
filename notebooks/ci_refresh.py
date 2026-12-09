@@ -27,13 +27,28 @@ import sys
 
 import cwt_batch
 import cwt_eval
+import cwt_query as q
+import cwt_utils as cwt
 
 # One regeneration cycle is often enough, but not always — Haiku can land on the same
 # problem twice in a row. I cap the retries rather than loop forever.
 MAX_ATTEMPTS = 4
 
 print("=== Step 1: batch-generating all answers ===")
-cwt_batch.generate_all()
+out = cwt_batch.generate_all()
+
+# generate_all() skips a trust when its API call fails (an outage, an expired key, an empty
+# credit balance) and carries on, and my eval only checks the trusts that made it into the
+# file. So a partly failed batch could pass eval and quietly drop trusts from the live app.
+# I check the answers file covers every trust in the Gold table before anything else runs.
+df = q.load_gold_table(cwt.GOLD_DIR / "gold_62d_trust_month.parquet")
+expected = {c for c in df["org_code"].unique() if c != "Total"}
+missing = sorted(expected - set(out["trusts"]))
+if missing:
+    print(f"\n{len(missing)} of {len(expected)} trust(s) have no answer after the batch "
+          f"(see the SKIPPED lines above): {missing}")
+    print("I'm stopping here. Nothing will be committed.")
+    sys.exit(1)
 
 print("\n=== Step 2: eval pass 1 ===")
 failures = cwt_eval.run_eval()
