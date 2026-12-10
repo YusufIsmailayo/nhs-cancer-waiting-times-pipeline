@@ -11,7 +11,8 @@ My monthly routine is: batch -> eval -> regenerate failures -> eval again -> dep
 
 Checks per answer:
   1. FIGURE     — the trust's latest compliance rate (from the Gold table) appears in the text.
-  2. FRACTION   — any plain fraction phrase used matches the rate (no "two in three (100%)").
+  2. FRACTION   — any plain fraction phrase used matches the rate (no "two in three (100%)"),
+                  and a plain one never rounds the rate up by more than 3 points.
   3. SOURCE     — the code-stamped "Source:" line is present, with the trust's own data month.
   4. BANNED     — no evaluative/framing words the prompt forbids (steadily, good news, ...).
   5. ADVICE     — no advice or signposting ("contact the trust", "your clinical team", ...).
@@ -84,9 +85,11 @@ def _num(tok: str) -> int:
     return _WORD_NUM.get(tok) or int(tok)
 
 
-def _stated_fraction(low: str) -> float | None:
+def _stated_fraction(low: str) -> tuple[float, str] | None:
     """I find the first plain fraction the answer states, as a rate — from either a named
-    phrase ('two-thirds') or a spoken 'N in M' form ('two in three') — or None if absent."""
+    phrase ('two-thirds') or a spoken 'N in M' form ('two in three') — or None if absent.
+    I also return how the answer bounds it: 'over' for "more than four in five", 'under' for
+    "fewer than one in ten" or "nearly nine in ten", '' for a plain or "about" fraction."""
     low = _TIME_SPAN.sub(" ", low)
     named_pos, named_rate = len(low) + 1, None
     for phrase in _FRACTION_PHRASES:
@@ -96,10 +99,43 @@ def _stated_fraction(low: str) -> float | None:
     m = _N_IN_M.search(low)
     if m and m.start() < named_pos:
         n, d = _num(m.group(1)), _num(m.group(2))
-        return n / d if d else None
-    return named_rate
+        if not d:
+            return None
+        pos, rate = m.start(), n / d
+    elif named_rate is not None:
+        pos, rate = named_pos, named_rate
+    else:
+        return None
+    before = low[max(0, pos - 25):pos]
+    if _OVER.search(before):
+        return rate, "over"
+    if _UNDER.search(before):
+        return rate, "under"
+    return rate, ""
+
+
+# Words that make a fraction a bound rather than an approximation, when they come just before it.
+_OVER  = re.compile(r"\b(?:more\s+than|over|above|at\s+least)\s+$")
+_UNDER = re.compile(r"\b(?:fewer\s+than|less\s+than|under|below|nearly|almost|just\s+under)\s+$")
 
 FRACTION_TOLERANCE = 0.09  # a phrase may sit up to ~9pp from its anchor before it's misleading
+# A plain or "about" fraction may round the rate up only this far. "About nine in ten" for 85.4%
+# passed the old symmetric check, yet flatters the trust by almost five points. Rounding down is
+# the safe direction, so that keeps the wider tolerance.
+MAX_OVERSTATE = 0.03
+_BOUND_SLACK = 0.005  # "more than X" must have X at or below the rate (and vice versa)
+
+
+def _fraction_problem(stated: tuple[float, str], rate: float) -> bool:
+    """True if the stated fraction misdescribes the rate."""
+    frac, bound = stated
+    if abs(frac - rate) > FRACTION_TOLERANCE:
+        return True
+    if bound == "over":
+        return frac > rate + _BOUND_SLACK
+    if bound == "under":
+        return frac < rate - _BOUND_SLACK
+    return frac - rate > MAX_OVERSTATE
 
 
 def check_answer(text: str, kind: str, code: str, latest_rate: float, month_label: str,
@@ -122,9 +158,11 @@ def check_answer(text: str, kind: str, code: str, latest_rate: float, month_labe
     # 2. Any fraction phrase used must match the rate — named ("two-thirds") or spoken
     #    ("two in three") form.
     stated = _stated_fraction(low)
-    if stated is not None and abs(stated - latest_rate) > FRACTION_TOLERANCE:
+    if stated is not None and _fraction_problem(stated, latest_rate):
+        frac, bound = stated
+        words = {"over": "more than ", "under": "under "}.get(bound, "about ")
         problems.append(
-            f"{kind}: states a fraction near {stated:.0%} but the rate is {_pct(latest_rate)}")
+            f"{kind}: states a fraction of {words}{frac:.0%} but the rate is {_pct(latest_rate)}")
 
     # 3. The code-stamped source line, carrying the trust's own data month.
     if "source: nhs england cancer waiting times" not in low:

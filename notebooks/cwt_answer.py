@@ -75,15 +75,29 @@ def _month_label(ym: str) -> str:
     return datetime.strptime(ym, "%Y-%m").strftime("%B %Y")
 
 
+# How far a plain fraction may round a rate UP. Rounding to the nearest anchor once turned 85.4%
+# into "nine in ten", which flatters the trust by almost five points. A fraction may round down
+# freely ("more than four in five" for 85.4%), but never up by more than this.
+_MAX_ROUND_UP = 0.02
+
+
 def _approx_fraction(rate: float) -> str:
-    """I return the nearest plain fraction phrase, e.g. 0.6655 -> 'two-thirds'. The extremes get
-    their own honest words: a 0% trust must never be described as 'one in ten' (the nearest
-    mid-range anchor), so 0 -> 'none' and 1 -> 'all'."""
+    """I return a plain fraction phrase for a rate, e.g. 0.6655 -> 'two-thirds',
+    0.854 -> 'more than four in five'. I take the highest anchor that doesn't overstate the rate
+    by more than _MAX_ROUND_UP, and say 'more than' when the rate sits clearly above it. The
+    extremes get their own honest words: a 0% trust must never be described as 'one in ten',
+    so 0 -> 'none' and 1 -> 'all'."""
     if rate <= 0.02:
         return "none"
     if rate >= 0.98:
         return "all"
-    return min(_FRACTIONS, key=lambda fr: abs(fr[0] - rate))[1]
+    fits = [fr for fr in _FRACTIONS if fr[0] <= rate + _MAX_ROUND_UP]
+    if not fits:
+        return "fewer than one in ten"
+    anchor, phrase = max(fits)
+    if rate - anchor > _MAX_ROUND_UP and phrase != "almost all":
+        return f"more than {phrase}"
+    return phrase
 
 
 def present_name(name: str) -> str:
@@ -121,6 +135,18 @@ class Findings:
     caveats: list           # from cwt_query.ORG_CHANGES; [] for most trusts
 
 
+def _counts(within: float, total: float) -> str:
+    """I describe the patient counts. NHS shared pathways count some patients as halves, so
+    counts can be fractional; only then do I round and say 'around'. An exact count says so
+    plainly, and an exact full count reads 'all 9 patients', never 'around 9 of 9'."""
+    if float(within).is_integer() and float(total).is_integer():
+        w, t = int(within), int(total)
+        if w == t:
+            return f"all {t:,} patients"
+        return f"{w:,} of {t:,} patients"
+    return f"around {round(within):,} of {round(total):,} patients"
+
+
 def build_findings(result: q.TrustResult) -> Findings:
     """I convert the numeric result into finished phrases. This is where the judging lives —
     after this function, no number is the AI's to decide."""
@@ -130,7 +156,7 @@ def build_findings(result: q.TrustResult) -> Findings:
     standard = result.standard
 
     headline = f"{_pct(rate)} of patients began treatment within 62 days in {month}"
-    counts = f"around {round(latest.within_62d):,} of {round(latest.total_patients):,} patients"
+    counts = _counts(latest.within_62d, latest.total_patients)
 
     # Verdict against the 85% standard.
     gap = standard - rate
@@ -231,7 +257,7 @@ You will be given FINDINGS: finished statements about one NHS trust, already com
 Write a short, calm, factual answer (2 to 4 short sentences, plus one or two for any caveat) using ONLY the findings.
 
 Make it easy to read:
-- Lead with the plain-language proportion. The findings give it as a simple fraction (for example "two-thirds"); phrase it warmly as "about two in three people". Give the exact percentage straight afterwards, in support — never as the opening figure.
+- Lead with the plain-language proportion. The findings give it as a simple fraction (for example "two-thirds"); phrase it warmly as "about two in three people". If the fraction starts with "more than" or "fewer than", keep those words exactly and do not add "about" (for example "more than four in five people"). Give the exact percentage straight afterwards, in support — never as the opening figure.
 - The first time you mention the 62-day standard, explain it using the MEASURE (PLAIN) wording from the findings, and add nothing to it — do not name who makes the referral (for example a GP), and do not convert 62 days into other units such as weeks or months. You may keep its proper name too, but never leave the jargon unexplained.
 - Use short sentences and everyday words. Avoid statistical or technical phrasing.
 
