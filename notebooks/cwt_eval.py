@@ -189,6 +189,11 @@ def run_eval(parquet_path=None, answers_path=None) -> dict:
         print(f"  {code}  {name}")
         for p in probs:
             print(f"      - {p}")
+        # I print the failing answer itself, so a stubborn failure can be diagnosed from the
+        # log instead of guessed at — CI throws the answers file away when a run fails.
+        for kind in sorted({p.split(": ", 1)[0] for p in probs}):
+            text = answers["trusts"][code][kind].replace("\n", " ")
+            print(f"      [{kind} answer] {text}")
 
     if failures:
         codes = sorted(failures)
