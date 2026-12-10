@@ -1,8 +1,8 @@
 # NHS Cancer Waiting Times Pipeline
 
-A production-style data pipeline processing **NHS England Cancer Waiting Times** data across **181 provider trusts**, **three cancer standards**, and **24 months** of activity — built on a Bronze → Silver → Gold medallion architecture, with a public question-answering agent on top.
+A production-style data pipeline processing **NHS England Cancer Waiting Times** data across **189 provider trusts**, **three cancer standards**, and **36 months** of activity — built on a Bronze → Silver → Gold medallion architecture, with a public question-answering agent on top.
 
-Covers **1,076,000+ raw records**, narrowed to **460,000+ analysis-ready rows** spanning October 2023 to September 2025, the post-framework period where the cancer standards are directly comparable.
+Covers **1,395,000+ raw records**, narrowed to **690,000+ analysis-ready rows** spanning October 2023 to September 2026, the post-framework period where the cancer standards are directly comparable.
 
 **[Try the live app](https://nhs-cancer-waiting-times-pipeline-odkmcjhlgafcqtmo62ntmz.streamlit.app)** — ask how any English NHS trust is doing on 62-day cancer waits, in plain English.
 
@@ -20,22 +20,22 @@ But the national average hides far more than it reveals. This pipeline ingests t
 
 | Metric | Value |
 |--------|-------|
-| Raw records ingested | 1,076,865 |
-| Analysis-ready rows (provider, Oct 2023–Sep 2025) | 460,238 |
-| Provider trusts | 181 (137 reporting in all 24 months) |
-| Trusts in the compliance ranking | 124 (≥500 patients over 24 months) |
-| Months covered | 24 |
-| National 62-day average (urgent route) | 62.2% |
-| National 62-day average (all routes) | 67.8% |
-| Months hitting the 85% standard | 0 of 24 |
-| Months hitting the 70% interim target | 0 of 24 (urgent route) |
-| Patients who breached 62 days (urgent route) | 148,987 |
-| Best vs worst trust (the lottery) | 87.1% vs 38.8% — a 48.3-point gap |
-| Fastest vs slowest referral route | Consultant Upgrade 78.7% vs Urgent Suspected Cancer 62.2% |
-| Best vs worst cancer type (all routes) | Skin 84.8% vs Head & Neck 55.4% — a 29.4-point gap |
-| Patients waiting more than 104 days | 61,934 |
+| Raw records ingested | 1,395,155 |
+| Analysis-ready rows (provider, Oct 2023–Sep 2026) | 690,232 |
+| Provider trusts | 189 (134 reporting in all 36 months) |
+| Trusts in the compliance ranking | 133 (≥500 patients over 36 months) |
+| Months covered | 36 |
+| National 62-day average (urgent route) | 63.1% |
+| National 62-day average (all routes) | 68.7% |
+| Months hitting the 85% standard | 0 of 36 |
+| Months hitting the 70% interim target | 0 of 36 (urgent route) |
+| Patients who breached 62 days (urgent route) | 217,890 |
+| Best vs worst trust (the lottery) | 87.0% vs 40.6% — a 46.4-point gap |
+| Fastest vs slowest referral route | Consultant Upgrade 79.5% vs Urgent Suspected Cancer 63.1% |
+| Best vs worst cancer type (all routes) | Skin 85.4% vs Head & Neck 56.4% — a 29.0-point gap |
+| Patients waiting more than 104 days | 90,994 |
 
-> **Note:** `gold_62d_by_cancer_type.csv` and `gold_62d_severity_by_type.csv` currently return the same figures as the 18-month run, and their patient totals do not reconcile to either the urgent-route or all-routes 24-month totals. Notebook 04 needs re-running and its scoping checking before these two rows are filled in.
+> **Note:** April–September 2026 is NHS England's **provisional** data, which it revises later. I re-run the pipeline when the final file replaces it, so the most recent figures here may shift slightly.
 
 ---
 
@@ -55,7 +55,7 @@ Written up separately: **[I Built an AI Agent for NHS Cancer Waits. Its Best Fea
 ## Architecture
 
 ```
-Raw CSVs (NHS England, 4 financial years)
+Raw CSVs (NHS England, 2022-23 to 2026-27)
         │
         ▼
    BRONZE  ── faithful Parquet copies + audit columns (source file, ingest time, FY)
@@ -94,7 +94,7 @@ cwt_utils.py     : shared helpers (loading, common filters, chart styling)
 | Notebook | Layer | Purpose |
 |----------|-------|---------|
 | `00_data_exploration.ipynb` | — | Document the raw structure before building; catch data traps |
-| `01_bronze_ingestion.ipynb` | Bronze | Ingest 4 raw CSVs to audited Parquet, verify round-trip |
+| `01_bronze_ingestion.ipynb` | Bronze | Ingest 5 raw CSVs to audited Parquet, verify round-trip |
 | `02_silver_transformation.ipynb` | Silver | Combine, filter, clean, split into per-standard files |
 | `03_gold_trust_lottery.ipynb` | Gold | Trust-level 62-day ranking (Article 1) |
 | `04_gold_cancer_type.ipynb` | Gold | Compliance and severity by cancer type (Article 2) |
@@ -124,7 +124,7 @@ cwt_serve.py + app.py      ->  the public app: lookup only, no AI, no key
 | `cwt_query.py` | The only path from the agent to the Gold table. Defines one frozen result shape and resolves a typed name to a trust deterministically. Computes no figures. |
 | `cwt_answer.py` | Decides every number, comparison, rounding and verdict in code, and emits finished statements. |
 | `cwt_narrate.py` | The single call to the model. Claude Haiku assembles pre-checked facts into prose and is forbidden from introducing any number. |
-| `cwt_batch.py` | Run monthly after new NHS data. 181 trusts × 2 questions, a few pennies of Haiku. |
+| `cwt_batch.py` | Run monthly after new NHS data. 189 trusts × 2 questions, a few pennies of Haiku. |
 | `cwt_eval.py` | Eight automated checks per answer — figure present, fractions consistent, source line stamped, no banned framing, no advice, no unit drift, England never called an "average", no relative-age phrasing. Pandas only, no key. |
 | `cwt_serve.py` | Pure lookup and name resolution. Sentence-tolerant, deterministic, returns every match rather than guessing one. |
 | `app.py` | Thin Streamlit shell over `cwt_serve`. |
@@ -133,7 +133,7 @@ cwt_serve.py + app.py      ->  the public app: lookup only, no AI, no key
 
 The model is the voice, never the source. Every figure in every published answer is computed by my code, from the Gold table, before the model sees it. The model receives finished phrases and writes them up in three or four sentences. There is no arithmetic for it to get wrong because there is no arithmetic left to do.
 
-That boundary is enforced rather than trusted. `cwt_eval.py` re-checks all 362 answers against the Gold table each month and names the trusts to regenerate. It exists because the first batch produced answers that contradicted themselves — "two in three people (100%)" — and no one proofreads 362 answers reliably.
+That boundary is enforced rather than trusted. `cwt_eval.py` re-checks all 378 answers against the Gold table each month and names the trusts to regenerate. It exists because the first batch produced answers that contradicted themselves — "two in three people (100%)" — and no one proofreads 378 answers reliably.
 
 Monthly routine: re-run the pipeline → `cwt_batch.py` → `cwt_eval.py` → regenerate failures → `cwt_eval.py` again → deploy.
 
@@ -165,7 +165,7 @@ Monthly routine: re-run the pipeline → `cwt_batch.py` → `cwt_eval.py` → re
 **NHS England — Cancer Waiting Times Statistics**
 Published monthly at: https://www.england.nhs.uk/statistics/statistical-work-areas/cancer-waiting-times/
 
-This pipeline uses the Monthly Combined Provider and Commissioner CSV files for 2022-23, 2023-24, 2024-25 and 2025-26 (Apr–Sep). Analysis is filtered to provider-level data from October 2023 onwards, reflecting the cancer standards framework introduced that month.
+This pipeline uses the Monthly Combined Provider and Commissioner CSV files for 2022-23, 2023-24, 2024-25 and 2025-26 (all Final), and 2026-27 Apr–Sep (Provisional). Analysis is filtered to provider-level data from October 2023 onwards, reflecting the cancer standards framework introduced that month.
 
 ---
 

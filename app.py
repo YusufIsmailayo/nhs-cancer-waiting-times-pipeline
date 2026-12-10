@@ -54,6 +54,9 @@ def load():
 df, answers = load()
 data_month = answers.get("data_month", "")
 source_url = answers.get("source_url", "")
+# The first month in the Gold table, in words, so the caption shows the whole window. Read from
+# the data, never typed in, so it stays right after each refresh.
+first_month = datetime.strptime(str(df["period_month"].min()), "%Y-%m").strftime("%B %Y")
 
 
 def _strip_source(text: str) -> str:
@@ -109,7 +112,11 @@ def show_answer(code: str, personal: bool) -> None:
 
 
 st.title("How is my hospital doing on cancer waits?")
-st.caption(f"England NHS trusts · latest data {data_month}")
+try:   # answers_62d.json stores the month as '2026-09'; I show it in words like first_month.
+    last_month = datetime.strptime(data_month, "%Y-%m").strftime("%B %Y")
+except ValueError:
+    last_month = data_month
+st.caption(f"England NHS trusts · data from {first_month} to {last_month}")
 st.write(
     "The NHS aims for 85% of people to start cancer treatment within **62 days of an urgent "
     "referral**. This tool shows how any English NHS trust is doing against that standard — "
