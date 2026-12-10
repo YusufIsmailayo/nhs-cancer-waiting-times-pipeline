@@ -117,6 +117,21 @@ ORG_CHANGES: dict[str, OrgChange] = {
                 "2026. From July 2026 its patients are counted under Bristol NHS Foundation Trust."),
         must_mention="Bristol NHS Foundation Trust",
     ),
+    # North Middlesex University Hospital NHS Trust became part of Royal Free London on
+    # 1 January 2025 (NHS England records it as an acquisition). RAP's last month in the data is
+    # December 2024, and RAL's monthly patients rise by about a quarter from January 2025.
+    "RAL": OrgChange(
+        caveat=("North Middlesex University Hospital NHS Trust became part of Royal Free London on "
+                "1 January 2025. From January 2025 the figures cover both; earlier months cover "
+                "Royal Free London only, so comparisons with earlier months are not like-for-like."),
+        must_mention="North Middlesex",
+    ),
+    "RAP": OrgChange(
+        caveat=("North Middlesex University Hospital NHS Trust became part of Royal Free London NHS "
+                "Foundation Trust on 1 January 2025, so its own figures stop at December 2024. From "
+                "January 2025 its patients are counted under Royal Free London."),
+        must_mention="Royal Free",
+    ),
 }
 
 
