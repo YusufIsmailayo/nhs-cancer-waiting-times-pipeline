@@ -137,6 +137,8 @@ That boundary is enforced rather than trusted. `cwt_eval.py` re-checks all 378 a
 
 Monthly routine: re-run the pipeline → `cwt_batch.py` → `cwt_eval.py` → regenerate failures → `cwt_eval.py` again → deploy.
 
+GitHub Actions runs that routine (`ci_refresh.py`). Pushing new Gold data triggers a full rebuild of all 378 answers. A manual run defaults to fix mode: it checks the answers already published and regenerates only the ones that fail. After a prompt or eval change, that is a handful of API calls instead of about 280. Fix mode falls back to a full rebuild by itself if the published answers are for a different month or a different set of trusts. If anything still fails after four attempts, nothing is committed.
+
 ---
 
 ## Quickstart
