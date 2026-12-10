@@ -1,6 +1,6 @@
 {
   "data_month": "2026-09",
-  "generated_at": "2026-12-10T02:12:39+00:00",
+  "generated_at": "2026-12-10T09:03:14+00:00",
   "source_url": "https://www.england.nhs.uk/statistics/statistical-work-areas/cancer-waiting-times/",
   "trusts": {
     "AAV": {
@@ -45,7 +45,7 @@
     },
     "NO0": {
       "org_name": "Healthharmonie Limited",
-      "general": "Healthharmonie Limited is performing well against the 62-day cancer standard. In July 2026, almost all patients — 94.4% — began their cancer treatment within 62 days of an urgent referral for suspected cancer. This is well above the 85% standard that the NHS aims to meet, and also above England's 71.2% that month. The trust's performance has improved from 0% in December 2025.\n\nSource: NHS England Cancer Waiting Times, data to July 2026.",
+      "general": "Healthharmonie Limited met the 62-day cancer standard in July 2026. Almost all patients — 94.4% — began their cancer treatment within 62 days of an urgent referral for suspected cancer. This is above the 85% standard, and also above England's 71.2% that month. The trust's performance has improved from 0% in December 2025.\n\nSource: NHS England Cancer Waiting Times, data to July 2026.",
       "personal": "No one can predict how long you personally will wait — it depends on your individual circumstances. But what I can tell you is how Healthharmonie Limited has been performing. In July 2026, about almost all patients — roughly 94.4% — began their cancer treatment within 62 days of an urgent referral for suspected cancer. That's well above the 85% standard, and also above England's 71.2% that month.\n\nSource: NHS England Cancer Waiting Times, data to July 2026."
     },
     "NQ7": {
@@ -95,7 +95,7 @@
     },
     "NV1": {
       "org_name": "Inhealth Limited",
-      "general": "Inhealth Limited is performing well against the 62-day cancer standard. In September 2026, about 18 in 19 patients began treatment within 62 days of an urgent referral for suspected cancer (94.7%). This is well above the 85% target, and also above England's 70.7% that month. The trust's performance has improved since October 2023, when it was at 75%.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Inhealth Limited has achieved 94.7% of patients beginning treatment within 62 days of an urgent referral for suspected cancer in September 2026 — about 18 in 19 patients. This is above the 85% standard and above England's 70.7% that month. The trust's figure has risen from 75% in October 2023.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait — it depends on your individual circumstances. But I can tell you what has been happening at Inhealth Limited.\n\nIn September 2026, almost all patients — about 18 in every 19 people (94.7%) — began their cancer treatment within 62 days of an urgent referral for suspected cancer. That's well above the target of 85%, and also above England's figure of 70.7% that month. The trust's performance has improved from 75% in October 2023.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "NV5": {
@@ -215,7 +215,7 @@
     },
     "RAL": {
       "org_name": "Royal Free London NHS Foundation Trust",
-      "general": "Royal Free London is performing well against the 62-day cancer standard. In September 2026, about nine in ten patients began treatment within 62 days of an urgent referral for suspected cancer (85.4%), which meets the 85% standard and is above England's 70.7% that month. Performance has improved from 51.2% in October 2023, though North Middlesex University Hospital NHS Trust became part of Royal Free London on 1 January 2025, so figures from January 2025 onwards cover both hospitals together — meaning the earlier October 2023 figure is not directly comparable.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Royal Free London met the 62-day cancer standard in September 2026. About nine in ten patients began treatment within 62 days of an urgent referral for suspected cancer (85.4%), which is above England's 70.7% that month. This is up from 51.2% in October 2023, though North Middlesex University Hospital NHS Trust became part of Royal Free London on 1 January 2025, so figures from January 2025 onwards cover both hospitals together — meaning the earlier October 2023 figure is not directly comparable.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait — it depends on your individual circumstances. But here's how Royal Free London NHS Foundation Trust has been performing: about nine in ten patients began their cancer treatment within 62 days of an urgent referral for suspected cancer in September 2026 (that's 85.4%). This is above the England-wide figure of 70.7% for that month.\n\nThe trust's performance has improved from 51.2% in October 2023. North Middlesex University Hospital NHS Trust became part of Royal Free London on 1 January 2025, so from that date onwards the figures cover both hospitals together — which means comparing the recent figures with earlier months is not like-for-like.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "RAN": {
@@ -270,7 +270,7 @@
     },
     "RBS": {
       "org_name": "Alder Hey Children's NHS Foundation Trust",
-      "general": "Alder Hey is performing very well against the 62-day cancer standard. All patients — roughly 9 out of 9 — began treatment within 62 days of an urgent referral for suspected cancer in September 2026, which is well above the 85% target. This is also above England's 70.7% that month. The trust's performance has stayed broadly flat over the last 30 months and is now at its best level during that time.\n\nNo one can predict how long any individual will wait, but these figures show the trust's recent track record.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Alder Hey met the 62-day cancer standard in September 2026. All patients — about 9 out of 9 — began treatment within 62 days of an urgent referral for suspected cancer, which exceeds the 85% target. This is also above England's 70.7% that month. The trust's performance has stayed broadly flat over the last 30 months and is now at its highest level during that time.\n\nNo one can predict how long any individual will wait, but these figures show the trust's recent track record.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait — it depends on your individual situation. What I can tell you is Alder Hey Children's NHS Foundation Trust's recent record: in September 2026, all patients began their cancer treatment within 62 days of an urgent referral for suspected cancer. That's 100%, which is above England's figure of 70.7% for that month, and well above the 85% standard the NHS aims for. The trust has kept this strong performance steady over the past 30 months.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "RBT": {
@@ -295,7 +295,7 @@
     },
     "RCD": {
       "org_name": "Harrogate and District NHS Foundation Trust",
-      "general": "Harrogate and District NHS Foundation Trust is performing well on cancer waiting times. About four in five patients began their cancer treatment within 62 days of an urgent referral for suspected cancer in September 2026 — that's 83.9%. This is just a bit below the 85% standard, but it's above the England-wide figure of 70.7% for that month. The trust has also improved since October 2023, when the figure was 71.7%.\n\nNo one can predict how long any individual's wait will be, but this shows the trust's recent track record.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Harrogate and District NHS Foundation Trust had 83.9% of patients begin their cancer treatment within 62 days of an urgent referral for suspected cancer in September 2026 — about four in five people. This is just below the 85% standard, but above England's 70.7% that month. The trust has also improved since October 2023, when the figure was 71.7%.\n\nNo one can predict how long any individual's wait will be, but this shows the trust's recent track record.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait — it depends on your individual circumstances. But here's how Harrogate and District NHS Foundation Trust has been performing.\n\nAbout four in five people began their cancer treatment within 62 days of an urgent referral for suspected cancer in September 2026 (83.9%). That's just below the 85% standard, but it's above the England-wide figure of 70.7% that month. The trust's performance has also improved since October 2023, when it was 71.7%.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "RCF": {
@@ -305,7 +305,7 @@
     },
     "RCU": {
       "org_name": "Sheffield Children's NHS Foundation Trust",
-      "general": "Sheffield Children's NHS Foundation Trust is performing very well against the 62-day cancer standard. All patients — roughly 5 out of 5 — began treatment within 62 days of an urgent referral for suspected cancer in September 2026, which means the trust is meeting the 85% standard. This performance is above England's 70.7% that month, and the trust's record has stayed broadly flat over the past 27 months, now reaching its highest point in that time.\n\nNo one can predict how long any individual will wait, but this figure describes the trust's recent record.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Sheffield Children's NHS Foundation Trust achieved 100% — all patients — beginning treatment within 62 days of an urgent referral for suspected cancer in September 2026. This means the trust is meeting the 85% standard, and the figure is above England's 70.7% that month. The trust's record has stayed broadly flat over the past 27 months and is now at its highest point in that time.\n\nNo one can predict how long any individual will wait, but this figure describes the trust's recent record.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you will personally wait — it depends on your individual circumstances. But I can tell you about Sheffield Children's NHS Foundation Trust's recent record.\n\nIn September 2026, all of their cancer patients began treatment within 62 days of an urgent referral for suspected cancer (100%). This was above England's 70.7% that month, and the trust has kept this strong performance broadly steady over the past 27 months.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "RCX": {
@@ -335,7 +335,7 @@
     },
     "RDU": {
       "org_name": "Frimley Health NHS Foundation Trust",
-      "general": "Frimley Health NHS Foundation Trust is performing well against the cancer standard. About nine in ten patients — 86.3% — began their treatment within 62 days of an urgent referral for suspected cancer in September 2026. This means the trust is meeting the 85% standard, and it's also above England's 70.7% that month. Performance has risen from 65.8% in October 2023, and September 2026 marks the highest point in the past three years.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Frimley Health NHS Foundation Trust is meeting the cancer standard. About nine in ten patients — 86.3% — began their treatment within 62 days of an urgent referral for suspected cancer in September 2026. This is above the 85% standard and also above England's 70.7% that month. The trust's performance has risen from 65.8% in October 2023, and September 2026 marks the highest point in the past three years.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait — it depends on your individual circumstances. But Frimley Health's recent record is strong. In September 2026, about nine in ten patients (86.3%) began their cancer treatment within 62 days of an urgent referral for suspected cancer. That's above the 85% standard the NHS aims for, and well ahead of England's 70.7% that month. The trust's performance has also improved, rising from 65.8% in October 2023 to reach its highest point in three years.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "REF": {
@@ -360,7 +360,7 @@
     },
     "RET": {
       "org_name": "The Walton Centre NHS Foundation Trust",
-      "general": "The Walton Centre is performing very well against the 62-day cancer standard. All patients began treatment within 62 days of an urgent referral for suspected cancer in September 2026 — that's 100%, compared with the target of 85% and England's figure of 70.7% that month. This performance represents a strong improvement from October 2023, when the trust was at 33.3%, and it's now the best result the trust has achieved in the past 32 months.\n\nNo one can predict how long any individual will wait, but this shows the trust's recent record.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "The Walton Centre achieved 100% of patients beginning treatment within 62 days of an urgent referral for suspected cancer in September 2026 — that's all patients, compared with the target of 85% and England's figure of 70.7% that month. This represents an improvement from October 2023, when the trust was at 33.3%, and it's now the highest result the trust has achieved in the past 32 months.\n\nNo one can predict how long any individual will wait, but this shows the trust's recent record.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait — it depends on your individual circumstances. But here's what this trust's recent record shows.\n\nAt The Walton Centre, 100% of patients began their cancer treatment within 62 days of an urgent referral for suspected cancer in September 2026. That means all of the patients treated there that month started their treatment on time. The trust is now meeting the 85% standard and is doing better than England's figure of 70.7% for the same month. Performance here has improved from 33.3% in October 2023, and September 2026 was the best month in the past 32 months.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "RF4": {
@@ -405,7 +405,7 @@
     },
     "RGT": {
       "org_name": "Cambridge University Hospitals NHS Foundation Trust",
-      "general": "Cambridge University Hospitals NHS Foundation Trust is performing well overall, though still a little short of the target. About four in five patients (79.2%) began their cancer treatment within 62 days of an urgent referral for suspected cancer in September 2026 — that's around 220 out of 278 patients. The 62-day standard set for the NHS is 85%, so the trust is below that benchmark, but it is doing better than England's figure of 70.7% for the same month. The trust's performance has improved since October 2023, when it was 68.4%, and September 2026 marks its best month in the past three years.\n\nNo one can predict how long any individual will wait — these figures show only how the trust has been performing recently.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Cambridge University Hospitals NHS Foundation Trust treated about four in five patients (79.2%) within 62 days of an urgent referral for suspected cancer in September 2026 — that's around 220 out of 278 patients. The 62-day standard set for the NHS is 85%, so the trust is below that target, but it is doing better than England's figure of 70.7% for the same month. The trust's performance has improved since October 2023, when it was 68.4%, and September 2026 marks its highest result in the past three years.\n\nNo one can predict how long any individual will wait — these figures show only how the trust has been performing recently.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait — that depends on your individual circumstances. But here's how Cambridge University Hospitals has been performing: about four in five people (79.2%) began their cancer treatment within 62 days of an urgent referral for suspected cancer in September 2026. That's above the England-wide figure of 70.7% that month, though it's still below the 85% target the NHS aims for. The trust's performance has improved from 68.4% in October 2023, and September 2026 was the highest it's been in the past three years.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "RH5": {
@@ -635,7 +635,7 @@
     },
     "RQM": {
       "org_name": "Chelsea and Westminster Hospital NHS Foundation Trust",
-      "general": "Chelsea and Westminster Hospital NHS Foundation Trust is performing well against the 62-day cancer standard. About nine in ten people began treatment within 62 days of an urgent referral for suspected cancer in September 2026, which is 87.7%. This exceeds the 85% standard that the NHS aims for, and is above England's 70.7% that month. The trust's performance has remained broadly flat over the past three years.\n\nNo one can predict how long any individual will wait — these figures show only the trust's recent track record.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Chelsea and Westminster Hospital NHS Foundation Trust met the 62-day cancer standard in September 2026. About nine in ten people began treatment within 62 days of an urgent referral for suspected cancer, which is 87.7%. This exceeds the 85% standard, and is above England's 70.7% that month. The trust's performance has remained broadly flat over the past three years.\n\nNo one can predict how long any individual will wait — these figures show only the trust's recent track record.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait — it depends on your individual circumstances. But here's how Chelsea and Westminster Hospital has been performing: about nine in ten patients began their cancer treatment within 62 days of an urgent referral for suspected cancer in September 2026 (that's 87.7%). This means the trust is meeting the 85% standard and is doing better than the England-wide figure of 70.7% that month.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "RQW": {
@@ -645,7 +645,7 @@
     },
     "RQX": {
       "org_name": "Homerton Healthcare NHS Foundation Trust",
-      "general": "Homerton Healthcare NHS Foundation Trust is performing well against the 62-day cancer standard. In September 2026, about nine in ten patients (92.1%) began their cancer treatment within 62 days of an urgent referral for suspected cancer. This is above the 85% standard that the NHS aims to meet, and also above England's 70.7% that month. The trust's performance has improved from 81.3% in October 2023, and is now at its highest point over the last three years.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Homerton Healthcare NHS Foundation Trust achieved 92.1% of patients beginning treatment within 62 days of an urgent referral for suspected cancer in September 2026 — about nine in ten people. This meets the 85% standard, and is above England's 70.7% that month. The trust's figure has risen from 81.3% in October 2023, and is now at its highest in the last three years.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait — that depends on your own circumstances, which are unique to you.\n\nWhat we do know is Homerton Healthcare's recent record. In September 2026, about nine in ten patients (92.1%) began their cancer treatment within 62 days of an urgent referral for suspected cancer. That's around 58 of every 64 patients. The trust is meeting the 85% standard and performing above England's 70.7% that month. This performance is the highest it has been in the past three years.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "RQY": {
@@ -720,7 +720,7 @@
     },
     "RTK": {
       "org_name": "Ashford and St Peter's Hospitals NHS Foundation Trust",
-      "general": "Ashford and St Peter's Hospitals is performing well against the 62-day cancer standard — the target that patients should begin treatment within 62 days of an urgent referral for suspected cancer. About nine in ten patients (87.7%) started their treatment within that timeframe in September 2026, which is above the 85% standard the NHS aims for. This trust's performance is also above England's 70.7% that month, and the trust has maintained this performance over the past three years.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Ashford and St Peter's Hospitals began treatment within 62 days of an urgent referral for suspected cancer for about nine in ten patients (87.7%) in September 2026. This is above the 85% standard, and also above England's 70.7% that month. The trust's performance has been broadly flat over the past three years.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait — it depends on your individual situation. What I can tell you is that at Ashford and St Peter's, about nine in ten people (87.7%) began their cancer treatment within 62 days of an urgent referral for suspected cancer in September 2026. That's above the 85% standard the NHS aims for, and better than England's 70.7% that month. The trust's performance has stayed broadly steady over the last three years.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "RTP": {
@@ -800,7 +800,7 @@
     },
     "RWF": {
       "org_name": "Maidstone and Tunbridge Wells NHS Trust",
-      "general": "Maidstone and Tunbridge Wells NHS Trust is performing well against the 62-day cancer standard — the target that patients should begin treatment within 62 days of an urgent referral for suspected cancer. In September 2026, about nine in ten patients (85.6%) started their treatment within that timeframe, which meets the 85% standard. This is also above England's figure of 70.7% for the same month.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Maidstone and Tunbridge Wells NHS Trust met the 62-day cancer standard — the target that patients should begin treatment within 62 days of an urgent referral for suspected cancer. In September 2026, about nine in ten patients (85.6%) started their treatment within that timeframe, which meets the 85% standard. This is also above England's 70.7% figure for the same month.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait — these figures describe the trust's recent record, not a personal forecast.\n\nWhat I can tell you is how Maidstone and Tunbridge Wells NHS Trust has been performing. In September 2026, about nine in ten patients (85.6%) began their cancer treatment within 62 days of an urgent referral for suspected cancer. That's above England's 70.7% for that month, and the trust is meeting the 85% standard. Over the past three years, the trust's performance has stayed broadly flat at this level.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "RWG": {
@@ -925,7 +925,7 @@
     },
     "RY2": {
       "org_name": "Bridgewater Community Healthcare",
-      "general": "Bridgewater Community Healthcare is performing well against the 62-day cancer standard. In March 2026, about nine in ten patients began treatment within 62 days of an urgent referral for suspected cancer (92.5%), which means the trust is meeting the 85% target. This performance is above the England-wide figure of 72.9% for that month, and the trust's performance has improved from 87% in October 2023.\n\nSource: NHS England Cancer Waiting Times, data to March 2026.",
+      "general": "Bridgewater Community Healthcare treated about nine in ten patients within 62 days of an urgent referral for suspected cancer in March 2026 (92.5%). The trust is meeting the 85% standard, and this is above England's 72.9% that month. The trust's figure has risen from 87% in October 2023.\n\nSource: NHS England Cancer Waiting Times, data to March 2026.",
       "personal": "No one can predict how long you personally will wait — it depends on your individual situation. But here's how Bridgewater Community Healthcare has been performing: in March 2026, about nine in ten patients (92.5%) began their cancer treatment within 62 days of an urgent referral for suspected cancer. That's above the 85% standard, and also above England's figure of 72.9% that month.\n\nSource: NHS England Cancer Waiting Times, data to March 2026."
     },
     "RYJ": {
