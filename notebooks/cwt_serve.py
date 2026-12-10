@@ -15,6 +15,8 @@ import re
 
 import pandas as pd
 
+import cwt_query as q
+
 # A personal "what about MY wait" question — so the app shows the answer that opens with the
 # "no one can predict your wait" reframe.
 _PERSONAL = re.compile(r"\b(i|i'm|im|me|my|mine|myself)\b|how long (will|do|would|does)",
@@ -45,10 +47,13 @@ def resolve_from_question(df: pd.DataFrame, question: str) -> list[dict]:
 
     I match on shared distinctive words (so 'how is shrewsbury doing?' finds Shrewsbury), and
     when several trusts share a word ('manchester') I return them all for the app to ask — I
-    never silently pick one. No match returns an empty list, and the app falls back to a picker."""
-    trusts = (df.loc[df["org_code"] != "Total", ["org_code", "org_name"]]
-              .drop_duplicates().to_dict("records"))
+    never silently pick one. No match returns an empty list, and the app falls back to a picker.
+
+    Each trust comes back once, under its most recent name, even if it reported under several
+    names; any of those names can match ('warrington' still finds North Cheshire and Mersey)."""
     qwords = _distinctive(question)
     if not qwords:
         return []
-    return [t for t in trusts if qwords & _distinctive(t["org_name"])]
+    return [{"org_code": t["org_code"], "org_name": t["org_name"]}
+            for t in q.distinct_trusts(df)
+            if any(qwords & _distinctive(n) for n in t["all_names"])]

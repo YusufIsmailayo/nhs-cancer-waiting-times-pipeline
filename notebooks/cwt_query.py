@@ -156,6 +156,23 @@ def _normalise(name: str) -> str:
     return s
 
 
+def distinct_trusts(df: pd.DataFrame) -> list[dict]:
+    """The real trusts, ONE entry per org code — England's 'Total' row excluded.
+
+    Some trusts report under more than one name over the window (Bridgewater dropped "NHS
+    Foundation Trust"; Warrington and Halton became North Cheshire and Mersey). Listing distinct
+    (code, name) pairs made such a trust match twice, so I group by code instead. Each entry is
+        {"org_code": ..., "org_name": <its most recent name>, "all_names": [every name it used]}
+    so a resolver can match an old name but still return the trust once, under its current name."""
+    rows = (df.loc[df["org_code"] != "Total", ["org_code", "org_name", "period_date"]]
+              .sort_values("period_date"))
+    out = []
+    for code, g in rows.groupby("org_code", sort=True):
+        names = list(dict.fromkeys(g["org_name"]))    # oldest first, each name once
+        out.append({"org_code": code, "org_name": names[-1], "all_names": names})
+    return out
+
+
 def resolve_trust(df: pd.DataFrame, query: str) -> list[dict]:
     """I turn what a person typed into candidate trusts — never a single silent guess.
 
@@ -171,28 +188,28 @@ def resolve_trust(df: pd.DataFrame, query: str) -> list[dict]:
     if not q:
         return []
 
-    # The distinct real trusts. Every month repeats the name, so I de-duplicate; England's
-    # 'Total' row is the national aggregate, not a trust, so I drop it from what's resolvable.
-    trusts = (
-        df.loc[df["org_code"] != "Total", ["org_code", "org_name"]]
-        .drop_duplicates()
-        .to_dict("records")
-    )
+    # The real trusts, one per org code (England's 'Total' row is the national aggregate, not a
+    # trust, so it isn't resolvable). See distinct_trusts for why it's one per code, not per name.
+    trusts = distinct_trusts(df)
+
+    def shape(t: dict) -> dict:
+        return {"org_code": t["org_code"], "org_name": t["org_name"]}
 
     # 1) If they typed an exact org code (e.g. 'RXW'), I honour it directly — unambiguous.
     code = q.upper()
-    by_code = [t for t in trusts if t["org_code"] == code]
+    by_code = [shape(t) for t in trusts if t["org_code"] == code]
     if by_code:
         return by_code
 
     # 2) Otherwise I match normalised names by containment, both directions, so a short query
     #    finds the long official name and a query that embeds the full name still matches.
+    #    Any name the trust has used counts, so an old name still finds it.
     nq = _normalise(q)
     if not nq:
         return []
     return [
-        t for t in trusts
-        if nq in _normalise(t["org_name"]) or _normalise(t["org_name"]) in nq
+        shape(t) for t in trusts
+        if any(nq in _normalise(n) or _normalise(n) in nq for n in t["all_names"])
     ]
 
 
