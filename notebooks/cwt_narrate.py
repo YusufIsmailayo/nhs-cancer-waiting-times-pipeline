@@ -23,8 +23,14 @@ from anthropic import Anthropic
 
 import cwt_answer as ans
 
-# Right-sized for the task: assemble pre-decided facts into a short answer.
-MODEL = "claude-haiku-4-5-20251001"
+# Right-sized for the task: assemble pre-decided facts into a short answer. Haiku 5.5 is a tenth
+# of Haiku 4.5's price and follows instructions better.
+MODEL = "claude-haiku-5-5"
+# Haiku 5.5 thinks before it answers by default, and its thinking counts toward max_tokens.
+# Phrasing finished facts needs little of it, so I ask for the lowest effort, and leave room
+# above the ~200-token answer so thinking can't crowd it out.
+EFFORT = "low"
+MAX_TOKENS = 1024
 
 
 def narrate(findings: ans.Findings, question: str, client: Anthropic | None = None,
@@ -56,12 +62,23 @@ def narrate(findings: ans.Findings, question: str, client: Anthropic | None = No
 
     resp = client.messages.create(
         model=MODEL,
-        max_tokens=400,
+        max_tokens=MAX_TOKENS,
+        output_config={"effort": EFFORT},
         system=ans.SYSTEM_PROMPT,
         messages=messages,
     )
 
+    # The response can open with thinking blocks, so I keep only the text blocks.
     body = "".join(block.text for block in resp.content if block.type == "text").strip()
+
+    # A declined request ("refusal") or a cut-off one ("max_tokens") still returns normally. A
+    # cut-off answer could still contain the trust's figure and pass the eval, so I drop the text:
+    # the empty answer fails the eval (no figure stated) and is rewritten. I don't raise, which
+    # would stop the whole batch, and I print why, so the run log explains the failure.
+    if resp.stop_reason != "end_turn":
+        print(f"  note: model stopped with stop_reason={resp.stop_reason!r} for "
+              f"{findings.subject}; answer dropped so the eval sends it back")
+        body = ""
 
     # I guarantee the citation in code rather than trust the model, which dropped it on one
     # answer in testing. I strip any source line the model may have written, then stamp the
