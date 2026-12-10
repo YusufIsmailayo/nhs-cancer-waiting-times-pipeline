@@ -45,18 +45,43 @@ EXAMPLES = [
 
 @st.cache_data
 def load():
-    """I load the trust table (for resolving names) and the precomputed answers, just once."""
+    """I load the trust table (for resolving names), the precomputed answers, and the list of
+    provisional months, just once."""
     df = q.load_gold_table(DATA / "gold_62d_trust_month.parquet")
     answers = json.loads((DATA / "answers_62d.json").read_text())
-    return df, answers
+    # Notebook 06 writes this sidecar from the NHS file names. If it's missing I show no
+    # provisional notice rather than fail: the answers themselves don't depend on it.
+    prov_path = DATA / "gold_62d_provenance.json"
+    provisional = (set(json.loads(prov_path.read_text()).get("provisional_months", []))
+                   if prov_path.exists() else set())
+    return df, answers, provisional
 
 
-df, answers = load()
+def month_words(month: str) -> str:
+    """'2026-09' -> 'September 2026'. Anything else comes back unchanged."""
+    try:
+        return datetime.strptime(month, "%Y-%m").strftime("%B %Y")
+    except ValueError:
+        return month
+
+
+def month_span(months: set[str]) -> str:
+    """The provisional months as a short phrase: 'September 2026', 'April to September 2026',
+    or 'November 2026 to February 2027' when the span crosses a year."""
+    first, last = min(months), max(months)
+    if first == last:
+        return month_words(first)
+    if first[:4] == last[:4]:
+        return f"{month_words(first).split()[0]} to {month_words(last)}"
+    return f"{month_words(first)} to {month_words(last)}"
+
+
+df, answers, provisional_months = load()
 data_month = answers.get("data_month", "")
 source_url = answers.get("source_url", "")
 # The first month in the Gold table, in words, so the caption shows the whole window. Read from
 # the data, never typed in, so it stays right after each refresh.
-first_month = datetime.strptime(str(df["period_month"].min()), "%Y-%m").strftime("%B %Y")
+first_month = month_words(str(df["period_month"].min()))
 
 
 def _strip_source(text: str) -> str:
@@ -77,7 +102,7 @@ def trust_month_label(code: str) -> str:
     row = latest_row(code)
     if row is None:
         return data_month
-    return datetime.strptime(str(row["period_month"]), "%Y-%m").strftime("%B %Y")
+    return month_words(str(row["period_month"]))
 
 
 def show_answer(code: str, personal: bool) -> None:
@@ -94,10 +119,15 @@ def show_answer(code: str, personal: bool) -> None:
     row = latest_row(code)
     if row is not None:
         n = round(float(row["total_patients"]))
+        # If the trust's latest month came from NHS England's provisional file, I say so on the
+        # same line: the figure may still be revised when the final file is published.
+        provisional_note = (" These are provisional figures, so NHS England may still revise them."
+                            if str(row["period_month"]) in provisional_months else "")
         if n == 0:
-            st.caption("No patients were recorded at this trust for this measure that month.")
+            st.caption("No patients were recorded at this trust for this measure that month."
+                       + provisional_note)
         else:
-            st.caption(f"Based on {n:,} patients treated that month.")
+            st.caption(f"Based on {n:,} patients treated that month." + provisional_note)
             if n < LOW_VOLUME:
                 st.warning("These are small patient numbers, so a single case can move the "
                            "percentage a lot — read it with caution.")
@@ -112,11 +142,12 @@ def show_answer(code: str, personal: bool) -> None:
 
 
 st.title("How is my hospital doing on cancer waits?")
-try:   # answers_62d.json stores the month as '2026-09'; I show it in words like first_month.
-    last_month = datetime.strptime(data_month, "%Y-%m").strftime("%B %Y")
-except ValueError:
-    last_month = data_month
-st.caption(f"England NHS trusts · data from {first_month} to {last_month}")
+# answers_62d.json stores the month as '2026-09'; I show it in words like first_month.
+last_month = month_words(data_month)
+header = f"England NHS trusts · data from {first_month} to {last_month}"
+if provisional_months:
+    header += f" · {month_span(provisional_months)} provisional"
+st.caption(header)
 st.write(
     "The NHS aims for 85% of people to start cancer treatment within **62 days of an urgent "
     "referral**. This tool shows how any English NHS trust is doing against that standard — "
@@ -174,5 +205,11 @@ with st.expander("About this tool"):
         "wait, because the data does not measure that. Each answer is written by an AI model from "
         "figures computed in advance — the AI never invents or changes a number."
     )
+    if provisional_months:
+        st.write(
+            f"NHS England publishes the newest months as provisional figures first, and revises "
+            f"them when it publishes the final data. Here, {month_span(provisional_months)} is "
+            f"provisional. This tool switches to the final figures at its next update."
+        )
 
 st.link_button("View the project on GitHub", GITHUB_URL)

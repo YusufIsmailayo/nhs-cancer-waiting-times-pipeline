@@ -35,7 +35,7 @@ But the national average hides far more than it reveals. This pipeline ingests t
 | Best vs worst cancer type (all routes) | Skin 85.4% vs Head & Neck 56.4% — a 29.0-point gap |
 | Patients waiting more than 104 days | 90,994 |
 
-> **Note:** April–September 2026 is NHS England's **provisional** data, which it revises later. I re-run the pipeline when the final file replaces it, so the most recent figures here may shift slightly.
+> **Note:** April–September 2026 is NHS England's **provisional** data, which it revises later. I re-run the pipeline when the final file replaces it, so the most recent figures here may shift slightly. The app says so too: its header names the provisional months, and an answer based on one carries a note.
 
 ---
 
@@ -111,6 +111,7 @@ The app is deliberately boring at runtime. It makes no API calls, holds no key, 
 
 ```
 06_gold_trust_month.ipynb  ->  gold_62d_trust_month.parquet   (the numbers)
+                               gold_62d_provenance.json       (which months are provisional)
 cwt_query.py               ->  reads that table, resolves a trust name
 cwt_answer.py              ->  turns figures into finished FINDINGS
 cwt_narrate.py             ->  the only networked call: Claude Haiku phrases them
@@ -127,7 +128,7 @@ cwt_serve.py + app.py      ->  the public app: lookup only, no AI, no key
 | `cwt_batch.py` | Run monthly after new NHS data. 189 trusts × 2 questions, a few pennies of Haiku. |
 | `cwt_eval.py` | Nine automated checks per answer — figure present, fractions consistent, source line stamped, no banned framing, no advice, no unit drift, England never called an "average", no relative-age phrasing, and a merged trust's caveat present. Pandas only, no key. |
 | `cwt_serve.py` | Pure lookup and name resolution. Sentence-tolerant, deterministic, returns every match rather than guessing one. |
-| `app.py` | Thin Streamlit shell over `cwt_serve`. |
+| `app.py` | Thin Streamlit shell over `cwt_serve`. Flags small patient numbers, and figures from NHS England's provisional file (months listed in `gold_62d_provenance.json`, which notebook 06 derives from the source file names). |
 
 ### The boundary that matters
 
