@@ -40,6 +40,7 @@ BANNED = [
     "good news", "bad news", "unfortunately", "sadly", "worryingly", "thankfully",
     "encouragingly", "significantly", "dramatically", "sharply", "steadily", "markedly",
     "notably", "strong result", "impressive", "concerning", "good sign", "good thing",
+    "performing well", "performing very well",   # a verdict on the trust, not a figure
 ]
 
 # Advice/signposting the answers must never give.

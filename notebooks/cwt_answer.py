@@ -242,7 +242,7 @@ Hard rules:
 - Add nothing beyond the findings: no extra facts, no explanation of why waits vary, no reassurance, and no advice about what the person should do or who they should contact. State only what the findings say.
 - Do not add evaluative or intensifying words that are not in the findings — for example "significantly", "dramatically", "sharply", "steadily", "worryingly", "thankfully".
 - If CAVEATS are given (anything other than "(none)"), include each one in plain words, keeping its names and dates exactly. Place it straight after the trend, because it changes how the trend should be read. Add nothing to it.
-- Do not frame the figures as good or bad news (no "the good news is", "unfortunately", "sadly"). State them plainly and let them speak.
+- Do not frame the figures as good or bad news (no "the good news is", "unfortunately", "sadly", "performing well"). State them plainly and let them speak.
 - Refer to the England comparison as the findings phrase it (for example "England's 71.4%", or "the England-wide figure of 71.4%"). Do not describe it as an "average".
 - State the data month.
 - Do NOT write a source or citation line yourself — it is added automatically after your answer.
