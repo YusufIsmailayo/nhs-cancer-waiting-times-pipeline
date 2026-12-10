@@ -32,6 +32,7 @@ JUST_BELOW_PP = 0.02   # within 2pp under the standard reads as "just below", no
 IN_LINE_PP    = 0.01   # within 1pp of England reads as "in line with"
 SLIGHTLY_PP   = 0.05   # within 5pp of England reads as "slightly" above/below
 FLAT_PP       = 0.03   # a change under 3pp over the period reads as "broadly flat"
+MIN_TREND_MONTHS = 6   # fewer months than this: no "highest/lowest in the N months", no month count
 MIN_PATIENTS  = 5      # below this many patients in the latest month, I never send the trust to
                         # the AI — one NHS "shared-pathway" half-patient can swing the rate by
                         # dozens of points, so no percentage is a fair description
@@ -168,11 +169,15 @@ def build_findings(result: q.TrustResult) -> Findings:
         trend = f"up from {_pct(first.compliance_rate)} in {fm}"
     elif delta < -FLAT_PP:
         trend = f"down from {_pct(first.compliance_rate)} in {fm}"
-    else:
+    elif n >= MIN_TREND_MONTHS:
         trend = f"broadly flat over the {n} months"
-    if n > 1 and rate >= max(rates) - 1e-9:
+    else:
+        trend = f"broadly flat since {fm}"
+    # With only a few months of data, "highest in the 2 months" tells the reader nothing, and
+    # the model repeats it as "the last two months", which reads like converting the 62 days.
+    if n >= MIN_TREND_MONTHS and rate >= max(rates) - 1e-9:
         trend += f", and now at its highest in the {n} months"
-    elif n > 1 and rate <= min(rates) + 1e-9:
+    elif n >= MIN_TREND_MONTHS and rate <= min(rates) + 1e-9:
         trend += f", and now at its lowest in the {n} months"
 
     limits = ("no public data can predict how long any individual will wait; these figures "

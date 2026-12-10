@@ -74,6 +74,11 @@ _N_IN_M = re.compile(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\
                      r"(two|three|four|five|six|seven|eight|nine|ten|\d+)\b")
 
 
+# A span of time is never a share of patients: "two and a half years", "half a year" and
+# "a quarter of a year" must not read as 50% or 25%. I blank these out before looking for fractions.
+_TIME_SPAN = re.compile(r"\b(?:half|quarters?|thirds?)\s+(?:of\s+)?(?:an?\s+)?(?:years?|months?)\b")
+
+
 def _num(tok: str) -> int:
     return _WORD_NUM.get(tok) or int(tok)
 
@@ -81,6 +86,7 @@ def _num(tok: str) -> int:
 def _stated_fraction(low: str) -> float | None:
     """I find the first plain fraction the answer states, as a rate — from either a named
     phrase ('two-thirds') or a spoken 'N in M' form ('two in three') — or None if absent."""
+    low = _TIME_SPAN.sub(" ", low)
     named_pos, named_rate = len(low) + 1, None
     for phrase in _FRACTION_PHRASES:
         p = low.find(phrase)
