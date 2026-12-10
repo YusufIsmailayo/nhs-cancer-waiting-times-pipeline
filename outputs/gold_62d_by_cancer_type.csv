@@ -1,14 +1,14 @@
 Cancer_Type,total_patients,total_within,total_breached,compliance_pct
-Head & Neck,25327.0,14028.0,11299.0,55.4
-Gynaecological,30022.0,16804.0,13218.0,56.0
-Lower Gastrointestinal,67763.0,38550.0,29213.0,56.9
-Urological - Other (a),39277.5,23476.0,15801.5,59.8
-Lung,69692.0,41821.0,27871.0,60.0
-Urological - Prostate,107717.0,66305.0,41412.0,61.6
-Upper Gastrointestinal - Oesophagus & Stomach,20569.0,13329.0,7240.0,64.8
-Haematological - Lymphoma,21363.0,14254.0,7109.0,66.7
-Breast,101614.0,72265.0,29349.0,71.1
-Upper Gastrointestinal - Hepatobiliary,26658.0,19999.0,6659.0,75.0
-Other (a),19089.0,14712.0,4377.0,77.1
-Skin,113720.0,96435.0,17285.0,84.8
-Haematological - Other (a),17757.0,15698.0,2059.0,88.4
+Head & Neck,38609.0,21790.0,16819.0,56.4
+Gynaecological,45592.0,26054.0,19538.0,57.1
+Lower Gastrointestinal,102416.0,59716.0,42700.0,58.3
+Urological - Other (a),60169.5,36396.0,23773.5,60.5
+Lung,107612.0,65430.0,42182.0,60.8
+Urological - Prostate,159929.0,101397.0,58532.0,63.4
+Upper Gastrointestinal - Oesophagus & Stomach,31585.0,20741.0,10844.0,65.7
+Haematological - Lymphoma,33413.0,22656.0,10757.0,67.8
+Breast,155177.0,109337.0,45840.0,70.5
+Upper Gastrointestinal - Hepatobiliary,42116.0,31912.0,10204.0,75.8
+Other (a),30133.0,23494.0,6639.0,78.0
+Skin,177976.0,151920.0,26056.0,85.4
+Haematological - Other (a),27936.0,24849.0,3087.0,88.9
