@@ -139,7 +139,8 @@ def check_answer(text: str, kind: str, code: str, latest_rate: float, month_labe
     name_masked = low.replace(org_name.lower(), " ") if org_name else low
     if re.search(r"\bgp\b", name_masked):
         problems.append(f"{kind}: narrows the measure to GP referrals")
-    if re.search(r"(two|2)\s+months", low):
+    # \b stops "32 months" (a trend span the findings themselves use) matching as "2 months".
+    if re.search(r"\b(two|2)\s+months", low):
         problems.append(f"{kind}: converts 62 days into months")
 
     # 7. England is a national aggregate, not an average.
