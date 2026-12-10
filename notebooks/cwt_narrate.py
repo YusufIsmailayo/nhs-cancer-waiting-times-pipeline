@@ -67,4 +67,6 @@ def narrate(findings: ans.Findings, question: str, client: Anthropic | None = No
     # answer in testing. I strip any source line the model may have written, then stamp the
     # canonical one. The model owns the words; my code always owns the source.
     body = re.sub(r"\n+\s*source[:.].*$", "", body, flags=re.IGNORECASE | re.DOTALL).strip()
+    # I also delete the two framing habits the prompt alone doesn't stop (see tidy_wording).
+    body = ans.tidy_wording(body)
     return f"{body}\n\nSource: {findings.provenance}."

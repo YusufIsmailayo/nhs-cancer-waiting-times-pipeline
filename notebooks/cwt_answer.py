@@ -22,6 +22,7 @@ Yusuf Ismail | NHS Data Engineering Portfolio | Project 4
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -266,7 +267,8 @@ Hard rules:
 - Write every percentage exactly as the findings give it, with the % sign (for example "87.7%"). Never write "per cent" or "percent".
 - When the findings name a month (for example "October 2023"), keep that name. Do not restate a named month as a relative time such as "a year earlier", "a year ago", "last year", or "two years ago" — a relative age you work out yourself can be wrong.
 - Add nothing beyond the findings: no extra facts, no explanation of why waits vary, no reassurance, and no advice about what the person should do or who they should contact. State only what the findings say.
-- Do not add evaluative or intensifying words that are not in the findings — for example "significantly", "dramatically", "sharply", "steadily", "worryingly", "thankfully".
+- Do not add evaluative or intensifying words that are not in the findings — for example "significantly", "dramatically", "sharply", "markedly", "steadily", "worryingly", "thankfully".
+- Describe the trend with its figures and month only (for example "up from 56.4% in October 2023"). Say nothing about how big or how fast the change was: the two figures already show it.
 - If CAVEATS are given (anything other than "(none)"), include each one in plain words, keeping its names and dates exactly. Place it straight after the trend, because it changes how the trend should be read. Add nothing to it.
 - Do not frame the figures as good or bad news (no "the good news is", "unfortunately", "sadly", "performing well"). State them plainly and let them speak.
 - Refer to the England comparison as the findings phrase it (for example "England's 71.4%", or "the England-wide figure of 71.4%"). Do not describe it as an "average".
@@ -288,6 +290,32 @@ def build_messages(f: Findings, question: str) -> list[dict]:
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user},
     ]
+
+
+# ── Deterministic wording clean-up ─────────────────────────────────────────
+# On the December 2026 full run, 34 of 189 trusts failed the eval on the first pass, and nearly
+# all for the same two habits, despite the prompt naming the words: an intensifier on the trend
+# ("improved significantly since October 2023") or a good-news lead-in ("The good news is that
+# performance has improved"). Each failure costs a second API call. Both habits can be deleted
+# without changing what the sentence says, so I delete them in code, the same way narrate()
+# owns the source line. Anything else the eval bans still fails and regenerates as before.
+
+# An intensifier on a change. Deleting the word leaves the sentence grammatical
+# ("has improved significantly since" -> "has improved since").
+_INTENSIFIER = re.compile(
+    r"\s+(?:significantly|sharply|markedly|steadily|dramatically)\b(?=[\s,.;:\u2014\u2013-])",
+    re.IGNORECASE)
+# A good-news/bad-news lead-in at the start of a sentence. The clause after it stands alone.
+_LEAD_IN = re.compile(
+    r"(^|[.!?]\s+)(?:the\s+)?(?:good|bad)\s+(?:news|sign|thing)\s+is,?\s+(?:that\s+)?(\w)",
+    re.IGNORECASE)
+
+
+def tidy_wording(text: str) -> str:
+    """I delete the two framing habits the model keeps despite the prompt: an intensifier on
+    the trend, and a good-news lead-in. Both deletions leave the facts exactly as written."""
+    text = _INTENSIFIER.sub("", text)
+    return _LEAD_IN.sub(lambda m: m.group(1) + m.group(2).upper(), text)
 
 
 # ── The deterministic edge cases (no AI involved) ──────────────────────────
