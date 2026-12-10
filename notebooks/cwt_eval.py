@@ -18,6 +18,7 @@ Checks per answer:
   6. MEASURE    — no "GP" narrowing and no converting 62 days into months.
   7. ENGLAND    — the England figure is never called an "average".
   8. TIME        — no relative-age phrasing ("a year earlier"); the findings NAME the month.
+  9. CAVEAT     — a trust in cwt_query.ORG_CHANGES (a merger) carries its caveat in the answer.
 
 Pandas-only; no API key needed. Run:  python cwt_eval.py
 
@@ -95,7 +96,7 @@ FRACTION_TOLERANCE = 0.09  # a phrase may sit up to ~9pp from its anchor before 
 
 
 def check_answer(text: str, kind: str, code: str, latest_rate: float, month_label: str,
-                 org_name: str = "") -> list[str]:
+                 org_name: str = "", must_mention: str = "") -> list[str]:
     """I return a list of problems with one answer (empty list = clean)."""
     problems = []
     low = text.lower()
@@ -153,6 +154,11 @@ def check_answer(text: str, kind: str, code: str, latest_rate: float, month_labe
     if m:
         problems.append(f"{kind}: uses relative time '{m.group(0)}' — findings name the month")
 
+    # 9. A merged trust's caveat. Without it, a trend that spans the merger reads as one
+    #    trust's progress when it is two trusts' figures joined together.
+    if must_mention and must_mention.lower() not in low:
+        problems.append(f"{kind}: missing the merger caveat (must mention '{must_mention}')")
+
     return problems
 
 
@@ -175,10 +181,12 @@ def run_eval(parquet_path=None, answers_path=None) -> dict:
         rate = res.latest.compliance_rate
         month_label = pd.Timestamp(res.latest.period_month + "-01").strftime("%B %Y")
 
+        change = q.ORG_CHANGES.get(code)
+        must = change.must_mention if change else ""
         problems = (check_answer(rec["general"], "general", code, rate, month_label,
-                                 org_name=rec["org_name"])
+                                 org_name=rec["org_name"], must_mention=must)
                     + check_answer(rec["personal"], "personal", code, rate, month_label,
-                                   org_name=rec["org_name"]))
+                                   org_name=rec["org_name"], must_mention=must))
         if problems:
             failures[code] = problems
 

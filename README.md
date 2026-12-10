@@ -125,7 +125,7 @@ cwt_serve.py + app.py      ->  the public app: lookup only, no AI, no key
 | `cwt_answer.py` | Decides every number, comparison, rounding and verdict in code, and emits finished statements. |
 | `cwt_narrate.py` | The single call to the model. Claude Haiku assembles pre-checked facts into prose and is forbidden from introducing any number. |
 | `cwt_batch.py` | Run monthly after new NHS data. 189 trusts × 2 questions, a few pennies of Haiku. |
-| `cwt_eval.py` | Eight automated checks per answer — figure present, fractions consistent, source line stamped, no banned framing, no advice, no unit drift, England never called an "average", no relative-age phrasing. Pandas only, no key. |
+| `cwt_eval.py` | Nine automated checks per answer — figure present, fractions consistent, source line stamped, no banned framing, no advice, no unit drift, England never called an "average", no relative-age phrasing, and a merged trust's caveat present. Pandas only, no key. |
 | `cwt_serve.py` | Pure lookup and name resolution. Sentence-tolerant, deterministic, returns every match rather than guessing one. |
 | `app.py` | Thin Streamlit shell over `cwt_serve`. |
 

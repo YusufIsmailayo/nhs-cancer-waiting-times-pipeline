@@ -80,12 +80,44 @@ class TrustResult:
     england: Optional[MonthPoint]            # England on the trust's latest month
     standard: float                          # 0.85
     provenance: Provenance
-    caveats: list = field(default_factory=list)   # the v2 seam — always [] in v1
+    caveats: list = field(default_factory=list)   # filled from ORG_CHANGES; [] for most trusts
 
     def to_dict(self) -> dict:
         """I hand the answer layer a plain dict (JSON-ready) so the prompt can show the model
         clean structured facts to narrate."""
         return asdict(self)
+
+
+# ── Organisation changes ──────────────────────────────────────────────────
+# A merger makes a trust's figures not like-for-like across my window, and the Gold table can't
+# show it: NHS England just carries on under one org code with more patients behind it. I record
+# each change here by hand, from the trusts' own announcements. The caveat travels through the
+# findings to the model, and cwt_eval fails any answer for the trust that leaves it out.
+
+@dataclass(frozen=True)
+class OrgChange:
+    caveat: str          # the plain statement every answer for this trust must carry
+    must_mention: str    # a phrase cwt_eval requires in the answer, to prove the caveat is there
+
+
+ORG_CHANGES: dict[str, OrgChange] = {
+    # North Bristol NHS Trust and UHBW merged on 1 July 2026 to form Bristol NHS Foundation Trust,
+    # which reports under UHBW's code (RA7). RVJ's last month in the data is June 2026, and RA7's
+    # monthly patients roughly double from July 2026.
+    "RA7": OrgChange(
+        caveat=("Bristol NHS Foundation Trust was formed on 1 July 2026, when University Hospitals "
+                "Bristol and Weston merged with North Bristol NHS Trust. From July 2026 the figures "
+                "cover both former trusts; earlier months cover University Hospitals Bristol and "
+                "Weston only, so comparisons with earlier months are not like-for-like."),
+        must_mention="North Bristol",
+    ),
+    "RVJ": OrgChange(
+        caveat=("North Bristol NHS Trust merged with University Hospitals Bristol and Weston on "
+                "1 July 2026 to form Bristol NHS Foundation Trust, so its own figures stop at June "
+                "2026. From July 2026 its patients are counted under Bristol NHS Foundation Trust."),
+        must_mention="Bristol NHS Foundation Trust",
+    ),
+}
 
 
 # ── Trust-name resolution ─────────────────────────────────────────────────
@@ -203,7 +235,7 @@ def get_trust_performance(df: pd.DataFrame, org_code: str) -> TrustResult:
         england=england,
         standard=STANDARD_62D,
         provenance=Provenance(data_month=latest_month),
-        caveats=[],
+        caveats=[ORG_CHANGES[org_code].caveat] if org_code in ORG_CHANGES else [],
     )
 
 
