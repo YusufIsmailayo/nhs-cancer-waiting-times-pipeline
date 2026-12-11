@@ -27,10 +27,12 @@ import cwt_answer as ans
 # of Haiku 4.5's price and follows instructions better.
 MODEL = "claude-haiku-5-5"
 # Haiku 5.5 thinks before it answers by default, and its thinking counts toward max_tokens.
-# Phrasing finished facts needs little of it, so I ask for the lowest effort, and leave room
-# above the ~200-token answer so thinking can't crowd it out.
+# Phrasing finished facts needs little of it, so I ask for the lowest effort. The cap only has to
+# be high enough never to cut an answer off: at 1024, once the prompt asked it to plan before
+# writing, 5 answers ran out on the first pass of run 48894042945, and North Middlesex (a long
+# merger caveat) on all 4 attempts. Only tokens actually used are billed, so a high cap is free.
 EFFORT = "low"
-MAX_TOKENS = 1024
+MAX_TOKENS = 4096
 
 
 def narrate(findings: ans.Findings, question: str, client: Anthropic | None = None,
