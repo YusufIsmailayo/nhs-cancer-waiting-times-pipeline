@@ -1,6 +1,6 @@
 {
   "data_month": "2026-09",
-  "generated_at": "2026-12-11T23:30:04+00:00",
+  "generated_at": "2026-12-11T23:33:56+00:00",
   "source_url": "https://www.england.nhs.uk/statistics/statistical-work-areas/cancer-waiting-times/",
   "trusts": {
     "AAV": {
@@ -645,7 +645,7 @@
     },
     "RQX": {
       "org_name": "Homerton Healthcare NHS Foundation Trust",
-      "general": "Homerton Healthcare NHS Foundation Trust is doing well against the 62-day cancer standard. This standard means that a patient gets their first treatment within 62 days of an urgent referral for suspected cancer. In September 2026, more than nine in ten patients started treatment within that time, which is 92.1%. That is above the 85% standard and above England's 70.7% for the same month.\n\nThe trust's figure has risen from 81.3% in October 2023, and September 2026 is its highest figure across the last 36 months. These figures show the trust's recent record. They cannot predict how long any one person will wait, because no public data can do that.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
+      "general": "Homerton Healthcare NHS Foundation Trust began treatment within 62 days for more than nine in ten patients in September 2026. The 62-day standard measures how many people start treatment within 62 days of an urgent referral for suspected cancer. The exact figure was 92.1%, which is above the 85% standard and above England's 70.7% that month.\n\nThe trust's figure has risen from 81.3% in October 2023, and September 2026 is its highest figure across the last 36 months. These figures describe the trust's recent record. No public data can predict how long any individual will wait.\n\nSource: NHS England Cancer Waiting Times, data to September 2026.",
       "personal": "No one can predict how long you personally will wait, as public data can't forecast an individual's wait. What we can say is how the trust has performed recently. In September 2026, more than nine in ten people (92.1%) started treatment within 62 days of an urgent referral for suspected cancer. The 62-day standard is the NHS target for starting treatment within that time. Around 58 of 64 patients met it that month, which is above the England-wide figure of 70.7% and above the 85% standard. The trust's figure has risen from 81.3% in October 2023 and is now its highest in the last 36 months.\n\nSource: NHS England Cancer Waiting Times, data to September 2026."
     },
     "RQY": {
