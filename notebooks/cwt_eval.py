@@ -20,6 +20,8 @@ Checks per answer:
   7. ENGLAND    — the England figure is never called an "average".
   8. TIME        — no relative-age phrasing ("a year earlier"); the findings NAME the month.
   9. CAVEAT     — a trust in cwt_query.ORG_CHANGES (a merger) carries its caveat in the answer.
+ 10. WORKING    — no leaked working: notes to itself, drafts, checks, or talk of the findings
+                  and the rules ("Lead with the plain fraction...", "Draft:", "corrected answer").
 
 Pandas-only; no API key needed. Run:  python cwt_eval.py
 
@@ -62,6 +64,23 @@ _REL_TIME = re.compile(
     r"|\byear[-\s]on[-\s]year\b",
     re.IGNORECASE,
 )
+
+# Leaked working. At low effort, Claude Haiku 5.5 sometimes thinks in the visible answer instead
+# of in its thinking: "Lead with the plain proportion: the findings say...", "Check figures: ...",
+# "Draft:", "...wait, the plain fraction given is...", "Here is the corrected answer:". Five such
+# answers passed every other check in run 48665694220 and went live. A reader never sees the
+# findings, the brief's labels or the rules, so any mention of them is the model talking to
+# itself. "Note:" counts only at the start of a line: a merger caveat may say "to note:".
+_WORKING = re.compile(
+    r"\bfindings?\b|\bplain (?:fraction|proportion)\b|\blead with\b|\bkeep those words\b"
+    r"|\bcorrected (?:answer|version)\b|\bno caveats?\b|\bcheck(?:ing)? (?:the )?figures\b"
+    r"|\bI (?:should|keep|need to|must)\b|\bthe (?:question|prompt|instructions|rules?)\b"
+    r"|\.\.\.\s*(?:wait|no|actually)\b"
+    r"|^\s*(?:draft|note|answer|check|corrected answer)\s*:",
+    re.IGNORECASE | re.MULTILINE)
+# The brief's own field labels, in capitals as the model sees them.
+_BRIEF_LABEL = re.compile(r"\bMEASURE \(PLAIN\)|\bPLAIN FRACTION\b|\bHEADLINE\b|\bVS (?:STANDARD|ENGLAND)\b"
+                          r"|\bLIMITS\b|\bCAVEATS\b")
 
 # The fraction phrases the findings layer can emit, with the rate each one anchors.
 _FRACTION_RATE = {phrase: rate for rate, phrase in _FRACTIONS}
@@ -203,6 +222,13 @@ def check_answer(text: str, kind: str, code: str, latest_rate: float, month_labe
     #    trust's progress when it is two trusts' figures joined together.
     if must_mention and must_mention.lower() not in low:
         problems.append(f"{kind}: missing the merger caveat (must mention '{must_mention}')")
+
+    # 10. Leaked working. I check the text above the code-stamped source line only.
+    body = re.split(r"\n\s*source:", text, flags=re.IGNORECASE)[0]
+    m = _WORKING.search(body) or _BRIEF_LABEL.search(body)
+    if m:
+        problems.append(f"{kind}: includes working, not just the answer ('{m.group(0).strip()}') "
+                        f"— write only the answer the reader sees")
 
     return problems
 
