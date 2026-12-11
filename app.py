@@ -43,10 +43,20 @@ EXAMPLES = [
 ]
 
 
+_DATA_FILES = ("gold_62d_trust_month.parquet", "answers_62d.json", "gold_62d_provenance.json")
+
+
+def _data_stamp() -> tuple:
+    """When each data file last changed. st.cache_data keys on the function's code and its
+    arguments, never on the files it reads, so a push that only changed the answers kept the old
+    answers live until the app restarted. Passing this stamp in makes a changed file a new key."""
+    return tuple((DATA / f).stat().st_mtime_ns if (DATA / f).exists() else 0 for f in _DATA_FILES)
+
+
 @st.cache_data
-def load():
+def load(stamp: tuple):
     """I load the trust table (for resolving names), the precomputed answers, and the list of
-    provisional months, just once."""
+    provisional months, once per version of the data files (see _data_stamp)."""
     df = q.load_gold_table(DATA / "gold_62d_trust_month.parquet")
     answers = json.loads((DATA / "answers_62d.json").read_text())
     # Notebook 06 writes this sidecar from the NHS file names. If it's missing I show no
@@ -76,7 +86,7 @@ def month_span(months: set[str]) -> str:
     return f"{month_words(first)} to {month_words(last)}"
 
 
-df, answers, provisional_months = load()
+df, answers, provisional_months = load(_data_stamp())
 data_month = answers.get("data_month", "")
 source_url = answers.get("source_url", "")
 # The first month in the Gold table, in words, so the caption shows the whole window. Read from
